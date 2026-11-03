@@ -1,6 +1,6 @@
 # Timely: product blueprint
 
-Worked example of the product template. The blueprint (method, design system, prompt database and evals) lives in the fafo-xyz repo at `docs/blueprint/`.
+Worked example of the product template. The blueprint (method, design system, prompt database and evals) lives in the [product-blueprint](https://github.com/chaekim96/product-blueprint) repo.
 
 Filled in from the current code on 2026-10-22. Anything marked **TBD** needs your input. I didn't want to guess your research or numbers.
 
