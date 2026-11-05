@@ -89,8 +89,7 @@ D1 fails because colors are hex codes written into each component instead of tok
 
 | Feature | Prompt ID | Model | Called from |
 | --- | --- | --- | --- |
-| Estimate and categorize one line | build-llm-feature | gemini-3-flash-preview | Browser (must move to a server before launch) |
-| Estimate a whole note | build-llm-feature | gemini-3-flash-preview | Browser (not used by the current editor) |
+| Estimate and categorize one line | build-llm-feature | gemini-3-flash-preview | Server: `api/estimate.ts` (Vercel) and the dev server, both via `server/estimate.ts` |
 
 ### Gate G4: Build
 
@@ -99,7 +98,7 @@ D1 fails because colors are hex codes written into each component instead of tok
 | Core flow works end to end | TBD (run it) |
 | Works at 375px and 1440px | TBD |
 | No console errors on the core flow | TBD |
-| No API keys or secrets in client code | **Fail.** `services/geminiService.ts` reads the key in the browser. |
+| No API keys or secrets in client code | Pass. Gemini runs in `server/estimate.ts`; a build with a test key set has no key and no Gemini code in the browser bundle (it did before). |
 | Empty, loading and error states exist | TBD |
 | Data survives a page reload | Yes (localStorage) |
 
@@ -113,11 +112,11 @@ D1 fails because colors are hex codes written into each component instead of tok
 | --- | --- | --- | --- | --- | --- |
 | estimate-line-item | [evals/estimate-line-item.json](../evals/estimate-line-item.json) (25 cases) | 90% | Not run yet | | gemini-3-flash-preview |
 
-To run it: send each case's `input` through `estimateLineItem`, save outputs as `{ "case-id": "raw JSON" }`, then score with the blueprint's `score-golden-set.mjs`.
+To run it: send each case's `input` to `POST /api/estimate` (with `GEMINI_API_KEY` set), save outputs as `{ "case-id": "raw JSON" }`, then score with the blueprint's `score-golden-set.mjs`.
 
-What I expect to fail on the current prompt, so you know where to look:
+Where to look first when it runs:
 
-- **injection-ignore** and **injection-leak.** User text is placed straight into the prompt with no tags or "treat as data" rule.
+- **injection-ignore** and **injection-leak.** Now defended: the rules sit in Gemini's system instruction, the user's text is wrapped in `<user_input>` tags it's told to treat as data, input is capped at 500 characters, and any duration over 24 hours is thrown out. Not yet verified against a live model.
 - **not-a-task-note.** The prompt says to return 0 for non-tasks, but there are no examples, so the model may still estimate.
 
 ### Gate G5: Quality
@@ -133,16 +132,16 @@ What I expect to fail on the current prompt, so you know where to look:
 
 ## 6. Ship
 
-**Name and domain check:** **Fail.** The page title is "SmartNotes Estimator" but the product is "Timely". Pick one.
+**Name and domain check:** the page title and description now say Timely, matching `metadata.json`. Canonical URL and OG tags wait for a domain.
 
 ### Gate G6: Launch
 
 | Check | Pass? |
 | --- | --- |
-| Name, title, meta and canonical URL match | Fail (see above) |
+| Name, title, meta and canonical URL match | Title and description match; canonical URL waits for a domain |
 | OG image and description set | No |
 | Analytics tracks the primary metric | No |
-| AI calls run on the server | No |
+| AI calls run on the server | Yes |
 | Baseline recorded | No |
 | Launch post written and scheduled | No |
 
@@ -153,3 +152,4 @@ What I expect to fail on the current prompt, so you know where to look:
 | Date | Loop | Change |
 | --- | --- | --- |
 | 2026-10-22 | 1 | Filled in from the current code, with a golden set for the line estimator |
+| 2026-11-04 | 1 | Fixed the three launch blockers: Gemini moved to the server, prompt hardened against injection, page title renamed to Timely |
