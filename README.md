@@ -58,4 +58,4 @@ Timely came first. I later rebuilt the idea as [Tally](https://github.com/chaeki
 
 ---
 
-<p align="center"><a href="https://chaekim.vercel.app"><img src="brand/readme/seal.svg" width="10" height="10" alt=""> <sub>A Chae Kim build</sub></a></p>
+<p align="center"><a href="https://chaekim.vercel.app"><img src="brand/readme/seal.svg" width="10" height="10" alt=""> <sub>a Chae Kim build</sub></a></p>
